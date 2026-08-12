@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Møtebookingsskript — One Human Race · Say Something</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand-dark:  #1C1B19;
+      --brand-mid:   #C4724A;
+      --brand-light: #E8C4B8;
+      --brand-pale:  #F9EDE8;
+      --text:        #1C1B19;
+      --text-muted:  #5A5A56;
+      --text-subtle: #888780;
+      --bg:          #FAF9F6;
+      --bg-sec:      #F2EDE8;
+      --border:      rgba(0,0,0,0.09);
+      --radius:      12px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    .page { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+    .doc-header { border-bottom: 0.5px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+    .doc-logo { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
+    .doc-meta { font-size: 12px; color: var(--text-subtle); text-align: right; line-height: 1.6; }
+
+    .title-block { background: var(--brand-dark); border-radius: var(--radius); padding: 2.5rem 2.75rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+    .title-block::after { content: ''; position: absolute; bottom: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(196,114,74,0.08); pointer-events: none; }
+    .title-eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-light); font-weight: 500; display: block; margin-bottom: 0.75rem; }
+    .title-block h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: #F5F0E8; line-height: 1.2; margin-bottom: 0.5rem; }
+    .title-block p { font-size: 14px; color: rgba(245,240,232,0.65); max-width: 500px; line-height: 1.65; }
+
+    .goal-box { background: var(--brand-mid); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+    .goal-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .goal-box p { font-size: 15px; color: #fff; font-weight: 500; line-height: 1.5; }
+    .goal-box span { font-size: 12px; color: rgba(255,255,255,0.7); display: block; margin-top: 2px; font-weight: 400; }
+
+    /* Step divider */
+    .step-banner { display: flex; align-items: center; gap: 1rem; margin: 2.5rem 0 1.25rem; }
+    .step-badge { background: var(--brand-dark); color: var(--brand-light); font-family: 'Playfair Display', serif; font-size: 0.85rem; font-weight: 700; padding: 6px 16px; border-radius: 20px; white-space: nowrap; }
+    .step-banner h2 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; color: var(--text); }
+    .step-goal { font-size: 11px; color: var(--text-subtle); letter-spacing: 0.08em; text-transform: uppercase; margin-left: auto; white-space: nowrap; }
+
+    .step-desc { background: var(--brand-pale); border-left: 3px solid var(--brand-mid); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* Phase */
+    .phase { margin-bottom: 1.5rem; }
+    .phase-header { display: flex; align-items: center; gap: 12px; margin-bottom: 0.75rem; }
+    .phase-num { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-mid); color: #fff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .phase-num.dark { background: var(--brand-dark); }
+    .phase-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--text); }
+    .phase-body { background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+    .script-line { padding: 0.9rem 1.25rem; border-bottom: 0.5px solid var(--border); display: flex; gap: 12px; align-items: flex-start; }
+    .script-line:last-child { border-bottom: none; }
+    .line-type { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 3px; }
+    .type-say    { background: var(--brand-pale); color: var(--brand-mid); }
+    .type-hook   { background: #1C1B19; color: var(--brand-light); }
+    .type-ask    { background: #EAF0FB; color: #1a4a99; }
+    .type-listen { background: #F0F7EE; color: #2a6b2a; }
+    .type-tip    { background: #FFF8E6; color: #7a5c00; }
+    .type-book   { background: var(--brand-mid); color: #fff; }
+    .type-note   { background: #F3EEFB; color: #5a2d91; }
+    .type-pause  { background: var(--brand-dark); color: #fff; letter-spacing: 0.05em; }
+    .line-text { font-size: 14px; color: var(--text); line-height: 1.65; flex: 1; }
+    .line-text em { font-style: italic; color: var(--text-muted); }
+    .line-text strong { font-weight: 500; }
+
+    .pause-block { background: var(--brand-dark); border-radius: 8px; padding: 0.6rem 1.1rem; margin: 0.4rem 0; display: inline-flex; align-items: center; gap: 8px; }
+    .pause-block span { font-size: 12px; color: var(--brand-light); font-weight: 500; letter-spacing: 0.06em; }
+
+    /* Inline pause tag */
+    .ptag { display: inline-block; background: var(--brand-dark); color: var(--brand-light); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; margin: 0 3px; vertical-align: middle; }
+
+    /* Objections */
+    .objections { margin-bottom: 1.75rem; }
+    .objection-item { background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+    .obj-q { padding: 0.9rem 1.25rem; font-size: 13.5px; font-weight: 500; color: var(--text); background: var(--bg-sec); border-bottom: 0.5px solid var(--border); }
+    .obj-q::before { content: '💬 '; }
+    .obj-a { padding: 0.9rem 1.25rem; font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
+    .obj-a::before { content: '→ '; color: var(--brand-mid); font-weight: 500; }
+
+    .divider { border: none; border-top: 0.5px solid var(--border); margin: 2rem 0; }
+    .sec-label { font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-subtle); font-weight: 500; display: block; margin-bottom: 0.75rem; }
+
+    /* Quick ref */
+    .quick-ref { background: var(--brand-dark); border-radius: var(--radius); padding: 1.5rem 1.75rem; margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .qr-item span { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--brand-light); display: block; line-height: 1; margin-bottom: 4px; }
+    .qr-item p { font-size: 12px; color: rgba(245,240,232,0.6); line-height: 1.5; }
+
+    .doc-footer { border-top: 0.5px solid var(--border); padding-top: 1.25rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .doc-footer p, .doc-footer a { font-size: 12px; color: var(--text-subtle); text-decoration: none; }
+
+    @media (max-width: 580px) {
+      .title-block { padding: 2rem 1.5rem; }
+      .step-goal { display: none; }
+      .quick-ref { grid-template-columns: 1fr 1fr; }
+      .step-banner { flex-wrap: wrap; }
+    }
+    @media print {
+      body { font-size: 13px; }
+      .step-desc { display: none; }
+      .page { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-header">
+    <a href="https://saysomething.no" class="doc-logo">Say Something Norway</a>
+    <div class="doc-meta">Møtebookingsskript — One Human Race<br>Kun til intern bruk · frode@saysomething.no</div>
+  </div>
+
+  <div class="title-block">
+    <span class="title-eyebrow">To-stegs bookingskript</span>
+    <h1>One Human Race<br>Møtebookingspitch</h1>
+    <p>To separate samtaler — først finn riktig person, så book møtet. Din eneste oppgave er å få en kalenderplass. Ingenting mer.</p>
+  </div>
+
+  <div class="goal-box">
+    <div class="goal-icon">📅</div>
+    <p>Din eneste oppgave er å booke et 15-minutters møte.<br>
+    <span>Ikke pitch kampanjen. Ikke snakk om priser. Finn riktig person — book møtet — overlat resten til teamet.</span></p>
+  </div>
+
+  <span class="sec-label">Tre fakta du må kunne før hver samtale</span>
+  <div class="quick-ref">
+    <div class="qr-item"><span>99,9 %</span><p>av menneskets DNA er identisk på tvers av alle folk — Human Genome Project.</p></div>
+    <div class="qr-item"><span>1453</span><p>Året ordet «rase» ble oppfunnet — for å rettferdiggjøre slavehandelen. Ingen vitenskapelig basis.</p></div>
+    <div class="qr-item"><span>1. sept</span><p>2026 — global kampanjelansering. Grunnleggende partnere rekrutteres nå.</p></div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- ═══════════════════════════════════════════
+       STEG 1 — FINN RIKTIG PERSON
+  ════════════════════════════════════════════ -->
+  <div class="step-banner">
+    <span class="step-badge">Steg 1</span>
+    <h2>Finn riktig person</h2>
+    <span class="step-goal">Mål: få et navn og et nummer</span>
+  </div>
+  <div class="step-desc">
+    Ring til resepsjon, sentralbord eller en tilfeldig kontakt i organisasjonen. Du trenger ikke pitche noe her — du trenger bare å bli satt over til riktig person. Hold det enkelt og vennlig.
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num dark">A</div>
+      <span class="phase-title">Åpning og forespørsel</span>
+    </div>
+    <div class="phase-body">
+      <div class="script-line">
+        <span class="line-type type-say">Si</span>
+        <p class="line-text">Hei, jeg heter <strong>[Navn]</strong> og jeg ringer fra en organisasjon som heter Say Something. Vi jobber internasjonalt mot rasisme, diskriminering og mobbing ved hjelp av vitenskap.</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-pause">Pause</span>
+        <p class="line-text"><em>La dem ta inn hvem du er.</em></p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-say">Si</span>
+        <p class="line-text">Vi skal kjøre en stor internasjonal kampanje som vi gjerne vil presentere for dere. For å snakke med riktig person — er det noen hos dere som har ansvar for <strong>mangfold og inkludering</strong>, eller for <strong>selskapets profilering og kommunikasjon</strong>?</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-pause">Pause</span>
+        <p class="line-text"><em>Vent på svar. Ikke fyll stillheten. De vil enten gi deg et navn, sette deg over, eller be om mer informasjon.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num dark">B</div>
+      <span class="phase-title">Når du får et navn</span>
+    </div>
+    <div class="phase-body">
+      <div class="script-line">
+        <span class="line-type type-note">Noter</span>
+        <p class="line-text">Skriv ned: <strong>fullt navn, stilling, direktenummer eller e-post</strong>. Spør om du er usikker: «Kan du stave etternavnet for meg?» og «Hva er den beste måten å nå vedkommende på?»</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-tip">Tips</span>
+        <p class="line-text"><em>Hvis de tilbyr å sette deg over med en gang — si ja takk. Da er du allerede i steg 2. Hvis de ikke kan sette deg over, takk dem og ring tilbake med det nye navnet.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- ═══════════════════════════════════════════
+       STEG 2 — BOOK MØTET
+  ════════════════════════════════════════════ -->
+  <div class="step-banner">
+    <span class="step-badge">Steg 2</span>
+    <h2>Book møtet med riktig person</h2>
+    <span class="step-goal">Mål: få kalenderplassen</span>
+  </div>
+  <div class="step-desc">
+    Nå snakker du med den rette — enten direkte eller etter å ha fått navnet i steg 1. Hold det kort. Du pitcher ikke kampanjen — du selger bare 15 minutter med de som kan den.
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <span class="phase-title">Åpning</span>
+    </div>
+    <div class="phase-body">
+      <div class="script-line">
+        <span class="line-type type-say">Si</span>
+        <p class="line-text">Hei, jeg heter <strong>[Navn]</strong> og jeg ringer fra en organisasjon som heter Say Something. Vi jobber internasjonalt mot rasisme, diskriminering og mobbing ved hjelp av vitenskap.</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-pause">Pause</span>
+        <p class="line-text"><em>La dem registrere hvem du er og hva organisasjonen gjør.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <span class="phase-title">Kampanjeintroduksjonen</span>
+    </div>
+    <div class="phase-body">
+      <div class="script-line">
+        <span class="line-type type-hook">Krok</span>
+        <p class="line-text">Vi skal kjøre en stor kampanje vi kaller <em>One Human Race</em> — fordi det er det vi faktisk er. Vitenskapen er klar på at det finnes bare én menneskerase, men folk flest snakker som om det fantes flere.</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-pause">Pause</span>
+        <p class="line-text"><em>La poenget lande. Ikke rush videre.</em></p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-say">Si</span>
+        <p class="line-text">Dette er det første steget i å bygge en verdensomspennende grasrotbevegelse mot rasisme, diskriminering og mobbing — og vi lanserer <strong>1. september 2026</strong>. Vi vil gjerne ha dere med på det.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <span class="phase-title">Forespørselen — din eneste avslutning</span>
+    </div>
+    <div class="phase-body">
+      <div class="script-line">
+        <span class="line-type type-book">Book</span>
+        <p class="line-text">For å gi kampanjen den rettferdigheten den fortjener, er det best at du hører det fra en av de som har planlagt den — de kan dette mye bedre enn meg. Er det mulig å få <strong>15 minutter av din tid</strong> en dag for en presentasjon?</p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-pause">Pause</span>
+        <p class="line-text"><em>Vent. Ikke fyll stillheten. La dem svare.</em></p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-ask">Spør</span>
+        <p class="line-text">Passer det best <strong>første eller andre uken i august</strong>? <span class="ptag">Pause</span> <em>(Når de velger — gi dem en konkret dag umiddelbart: «Da foreslår jeg [dag] den [dato] — passer det?»)</em></p>
+      </div>
+      <div class="script-line">
+        <span class="line-type type-tip">Hvis de bekrefter</span>
+        <p class="line-text"><em>Få full navn, e-postadresse og stilling. Bekreft dato og tid. Si at invitasjonen kommer fra <strong>frode@saysomething.no</strong>. Takk dem varmt og avslutt. Registrer bookingen umiddelbart.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <span class="sec-label">Innvendinger — alltid tilbake til møtet</span>
+  <div class="objections">
+
+    <div class="objection-item">
+      <p class="obj-q">«Hva handler dette egentlig om?»</p>
+      <p class="obj-a">Det er akkurat det møtet er til for — og de som presenterer kan dette mye bedre enn meg. Det tar bare 15 minutter. Passer første eller andre uken i august?</p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Jeg har ikke tid akkurat nå.»</p>
+      <p class="obj-a">Helt forståelig. Passer det best i første eller andre uken i august? <em>(Når de svarer — gi dem en konkret dag med en gang: «Da foreslår jeg [dag] den [dato] — passer det?»)</em></p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Send meg bare en e-post.»</p>
+      <p class="obj-a">Det skal jeg gjøre. Og kan vi samtidig sette opp 15 minutter i august, slik at du kan stille spørsmål etter at du har lest det? Det er mye enklere enn å gå frem og tilbake på e-post. Passer første eller andre uken?</p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Hva koster det?»</p>
+      <p class="obj-a">Mulighetene spenner fra gratis deltakelse til kampanjepartnerskap på ulike nivåer — der noe av midlene går til felles markedsføring. Det er akkurat det møtet går gjennom, tilpasset din organisasjon. Passer første eller andre uken i august?</p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Vi driver allerede med mangfold og inkludering.»</p>
+      <p class="obj-a">Det er flott — og dette kan faktisk styrke det arbeidet betraktelig. Et av problemene med inkluderingsprogrammer er at selve språket vi bruker motarbeider dem. Vår kampanje adresserer det på roten. Verdt 15 minutter. Passer første eller andre uken i august?</p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Hvem andre er involvert?»</p>
+      <p class="obj-a">Det er ett av de første tingene møtet dekker — vi bygger nå vår gruppe av grunnleggende partnere. Passer første eller andre uken i august for en kort samtale?</p>
+    </div>
+
+    <div class="objection-item">
+      <p class="obj-q">«Jeg er ikke rett person.»</p>
+      <p class="obj-a">Ingen problem — hvem vil du si er rett person? Det er gjerne noen med ansvar for mangfold og inkludering, eller for selskapets profilering. Kan du peke meg i riktig retning?</p>
+    </div>
+
+  </div>
+
+  <hr class="divider" />
+
+  <span class="sec-label">Etter samtalen — gjør alltid dette</span>
+  <div class="phase-body" style="border-radius: var(--radius); margin-bottom: 2rem;">
+    <div class="script-line">
+      <span class="line-type type-book">Steg 1</span>
+      <p class="line-text">Registrer kontakten umiddelbart — navn, organisasjon, stilling, e-post, telefon, dato og tid for møtet, og notater fra samtalen.</p>
+    </div>
+    <div class="script-line">
+      <span class="line-type type-book">Steg 2</span>
+      <p class="line-text">Send alle detaljer til <strong>frode@saysomething.no</strong> — navn, e-post, organisasjon, stilling og avtalt tidspunkt — så sendes kalenderinvitasjonen fra kampanjeteamet.</p>
+    </div>
+    <div class="script-line">
+      <span class="line-type type-book">Steg 3</span>
+      <p class="line-text">Hvis du lovte å sende en e-post, gjør det innen 30 minutter. Kort og enkelt — ett avsnitt og en lenke. Spar pitchen til møtet.</p>
+    </div>
+    <div class="script-line">
+      <span class="line-type type-tip">Påminnelse</span>
+      <p class="line-text"><em>Hvis de ikke booket — noter tilbakeringsdato og årsak. Forlat aldri en kontakt uten en definert neste handling.</em></p>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <p>Say Something Norway · <a href="https://saysomething.no">saysomething.no</a></p>
+    <p>Bookinger til: <a href="mailto:frode@saysomething.no">frode@saysomething.no</a></p>
+    <p>Kampanjelansering: 1. september 2026</p>
+  </div>
+
+</div>
+</body>
+</html>
